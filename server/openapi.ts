@@ -1,245 +1,160 @@
 import type { OpenAPIV3_1 } from "openapi-types";
 
 const localServerUrl = "http://localhost:5001";
-const productionServerUrl = "https://agendamentounique.onrender.com";
+const productionServerUrl = "https://api.booking.app";
 
-export const openApiDocument = {
+export const openApiDocument: OpenAPIV3_1.Document = {
   openapi: "3.0.3",
   info: {
-    title: "Unique Booking API",
+    title: "Booking Platform API",
     version: "1.0.0",
     description:
-      "API used by the Unique scheduling platform to manage availability, bookings, cancellations and contact messages.",
+      "REST API powering the Booking platform, covering authentication, appointments, invites, AI assistance, reminders, and user settings.",
   },
   servers: [
     { url: localServerUrl, description: "Local development" },
     { url: productionServerUrl, description: "Production" },
   ],
   tags: [
-    { name: "Availability", description: "Consult available time slots." },
-    { name: "Bookings", description: "Create and manage reservations." },
-    { name: "Contact", description: "Messages sent through the contact form." },
+    { name: "Auth", description: "Authentication and session management" },
+    { name: "Appointments", description: "Create, update, and manage appointments" },
+    { name: "Invites", description: "Invitation workflows for collaborators" },
+    { name: "AI", description: "AI-powered helpers (Gemini)" },
+    { name: "Users", description: "Profile and configuration endpoints" },
   ],
   components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT",
+      },
+    },
     schemas: {
-      AvailabilitySlot: {
+      AuthSession: {
         type: "object",
-        required: ["time", "available"],
         properties: {
-          time: {
-            type: "string",
-            description: "Start time in HH:mm format",
-            example: "19:00",
-          },
-          available: {
-            type: "boolean",
-            description: "Indicates whether the slot is available for booking.",
-            example: true,
-          },
+          access_token: { type: "string" },
+          refresh_token: { type: "string" },
+          expires_in: { type: "integer" },
+          token_type: { type: "string" },
         },
       },
-      AvailabilityResponse: {
+      Profile: {
         type: "object",
-        required: ["slots"],
-        properties: {
-          slots: {
-            type: "array",
-            items: { $ref: "#/components/schemas/AvailabilitySlot" },
-          },
-        },
-      },
-      Booking: {
-        type: "object",
-        required: [
-          "id",
-          "bookingNumber",
-          "serviceType",
-          "date",
-          "timeSlots",
-          "customerName",
-          "customerEmail",
-          "customerPhone",
-          "totalAmount",
-          "status",
-          "cancelToken",
-          "cancelled",
-          "createdAt",
-        ],
         properties: {
           id: { type: "string", format: "uuid" },
-          bookingNumber: {
-            type: "string",
-            description: "Human-readable booking identifier.",
-            example: "UNQ-12345",
-          },
-          serviceType: {
-            type: "string",
-            description: "Service selected by the customer (e.g. quadra, festa, evento).",
-            example: "quadra",
-          },
-          date: {
-            type: "string",
-            format: "date",
-            description: "Reservation date in YYYY-MM-DD format.",
-            example: "2025-11-13",
-          },
-          timeSlots: {
-            type: "array",
-            items: { type: "string", pattern: "^\\d{2}:\\d{2}$" },
-            description: "List of selected start times.",
-            example: ["18:00", "19:00"],
-          },
-          customerName: { type: "string" },
-          customerEmail: { type: "string", format: "email" },
-          customerPhone: { type: "string" },
-          observations: { type: "string", nullable: true },
-          totalAmount: {
-            type: "integer",
-            description: "Total amount in Brazilian Real (cents).",
-            example: 150,
-          },
-          status: {
-            type: "string",
-            description: "Current status of the booking.",
-            enum: ["confirmed", "cancelled"],
-            example: "confirmed",
-          },
-          cancelToken: {
-            type: "string",
-            description: "Token used for authenticated cancellation operations.",
-            example: "f1c8bc7c-bf49-4b4d-bf6f-9f0a637a71d2",
-          },
-          cancelled: { type: "boolean" },
-          cancelReason: { type: "string", nullable: true },
-          cancelledAt: { type: "string", format: "date-time", nullable: true },
-          googleCalendarEventId: {
-            type: "string",
-            nullable: true,
-            description: "Identifier of the Google Calendar event when available.",
-          },
-          createdAt: { type: "string", format: "date-time" },
-        },
-      },
-      CreateBookingRequest: {
-        type: "object",
-        required: [
-          "serviceType",
-          "date",
-          "timeSlots",
-          "customerName",
-          "customerEmail",
-          "customerPhone",
-          "totalAmount",
-        ],
-        properties: {
-          serviceType: { type: "string" },
-          date: { type: "string", format: "date" },
-          timeSlots: {
-            type: "array",
-            minItems: 1,
-            items: { type: "string", pattern: "^\\d{2}:\\d{2}$" },
-          },
-          customerName: { type: "string" },
-          customerEmail: { type: "string", format: "email" },
-          customerPhone: { type: "string" },
-          observations: { type: "string" },
-          totalAmount: {
-            type: "integer",
-            description: "Total amount in Brazilian Real (cents).",
-            example: 100,
-          },
-          status: {
-            type: "string",
-            enum: ["confirmed", "cancelled"],
-            description: "Optional status override. Defaults to confirmed.",
-          },
-          cancelled: {
-            type: "boolean",
-            description: "Optional flag to mark the booking as cancelled on creation.",
-          },
-        },
-      },
-      CancelBookingRequest: {
-        type: "object",
-        properties: {
-          reason: {
-            type: "string",
-            description: "Optional reason provided by the customer when cancelling.",
-            example: "Unable to attend.",
-          },
-        },
-      },
-      ContactRequest: {
-        type: "object",
-        required: ["name", "email", "message"],
-        properties: {
-          name: { type: "string" },
           email: { type: "string", format: "email" },
+          fullName: { type: "string" },
+          timezone: { type: "string" },
+          notificationPreferences: {
+            type: "object",
+            properties: {
+              email: { type: "boolean" },
+              inApp: { type: "boolean" },
+              reminderTime: { type: "string" },
+            },
+          },
+          aiPreferences: {
+            type: "object",
+            properties: {
+              enabled: { type: "boolean" },
+              suggestTimes: { type: "boolean" },
+              naturalLanguage: { type: "boolean" },
+            },
+          },
+        },
+      },
+      Appointment: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          userId: { type: "string", format: "uuid" },
+          title: { type: "string" },
+          description: { type: "string" },
+          startTime: { type: "string", format: "date-time" },
+          endTime: { type: "string", format: "date-time" },
+          location: { type: "string" },
+          type: {
+            type: "string",
+            enum: ["meeting", "call", "personal", "event", "other"],
+          },
+          status: {
+            type: "string",
+            enum: ["scheduled", "completed", "cancelled", "rescheduled"],
+          },
+          color: { type: "string" },
+          createdByAI: { type: "boolean" },
+        },
+      },
+      Invite: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          appointmentId: { type: "string", format: "uuid" },
+          email: { type: "string", format: "email" },
+          status: { type: "string", enum: ["pending", "accepted", "declined"] },
+          invitedBy: { type: "string", format: "uuid" },
           message: { type: "string" },
         },
       },
-      ContactResponse: {
+      Reminder: {
         type: "object",
         properties: {
-          success: {
-            type: "boolean",
-            example: true,
-          },
+          id: { type: "string", format: "uuid" },
+          reminderTime: { type: "string", format: "date-time" },
+          message: { type: "string" },
+          channel: { type: "string", enum: ["email", "inApp", "both"] },
+          sent: { type: "boolean" },
         },
       },
       ErrorResponse: {
         type: "object",
         properties: {
-          error: { type: "string" },
           message: { type: "string" },
-          details: {
-            type: "object",
-            description: "Optional validation details returned by the API.",
-          },
+          details: { type: "object" },
         },
       },
     },
   },
   paths: {
-    "/api/availability": {
-      get: {
-        tags: ["Availability"],
-        summary: "List available slots for a given day and service type.",
-        parameters: [
-          {
-            name: "date",
-            in: "query",
-            required: true,
-            schema: { type: "string", format: "date" },
-            description: "Date to check availability for (YYYY-MM-DD).",
+    "/api/v1/auth/signup": {
+      post: {
+        tags: ["Auth"],
+        summary: "Create a new user account",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["email", "password", "fullName"],
+                properties: {
+                  email: { type: "string", format: "email" },
+                  password: { type: "string", minLength: 8 },
+                  fullName: { type: "string" },
+                },
+              },
+            },
           },
-          {
-            name: "serviceType",
-            in: "query",
-            required: true,
-            schema: { type: "string" },
-            description: "Service type to evaluate (quadra, festa, evento).",
-          },
-        ],
+        },
         responses: {
-          "200": {
-            description: "Availability returned successfully.",
+          "201": {
+            description: "User created and session returned",
             content: {
               "application/json": {
-                schema: { $ref: "#/components/schemas/AvailabilityResponse" },
+                schema: {
+                  type: "object",
+                  properties: {
+                    user: { $ref: "#/components/schemas/Profile" },
+                    session: { $ref: "#/components/schemas/AuthSession" },
+                  },
+                },
               },
             },
           },
           "400": {
-            description: "Missing required parameters.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-          "500": {
-            description: "Failed to retrieve availability.",
+            description: "Validation error",
             content: {
               "application/json": {
                 schema: { $ref: "#/components/schemas/ErrorResponse" },
@@ -249,49 +164,157 @@ export const openApiDocument = {
         },
       },
     },
-    "/api/bookings": {
+    "/api/v1/appointments": {
+      get: {
+        tags: ["Appointments"],
+        security: [{ bearerAuth: [] }],
+        summary: "List appointments for the authenticated user",
+        responses: {
+          "200": {
+            description: "Appointments returned",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    appointments: {
+                      type: "array",
+                      items: { $ref: "#/components/schemas/Appointment" },
+                    },
+                    total: { type: "integer" },
+                    page: { type: "integer" },
+                    pageSize: { type: "integer" },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
       post: {
-        tags: ["Bookings"],
-        summary: "Create a new booking.",
+        tags: ["Appointments"],
+        security: [{ bearerAuth: [] }],
+        summary: "Create an appointment",
         requestBody: {
           required: true,
           content: {
             "application/json": {
-              schema: { $ref: "#/components/schemas/CreateBookingRequest" },
+              schema: {
+                type: "object",
+                required: [
+                  "title",
+                  "startTime",
+                  "endTime",
+                ],
+                properties: {
+                  title: { type: "string" },
+                  description: { type: "string" },
+                  startTime: { type: "string", format: "date-time" },
+                  endTime: { type: "string", format: "date-time" },
+                  location: { type: "string" },
+                  type: {
+                    type: "string",
+                    enum: ["meeting", "call", "personal", "event", "other"],
+                  },
+                  invites: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        email: { type: "string", format: "email" },
+                        message: { type: "string" },
+                      },
+                    },
+                  },
+                },
+              },
             },
           },
         },
         responses: {
           "201": {
-            description: "Booking created successfully.",
+            description: "Appointment created",
             content: {
               "application/json": {
-                schema: { $ref: "#/components/schemas/Booking" },
+                schema: {
+                  type: "object",
+                  properties: {
+                    appointment: { $ref: "#/components/schemas/Appointment" },
+                    reminders: {
+                      type: "array",
+                      items: { $ref: "#/components/schemas/Reminder" },
+                    },
+                  },
+                },
               },
             },
           },
-          "400": {
-            description: "Validation failed for the provided payload.",
+          "409": {
+            description: "Scheduling conflict detected",
             content: {
               "application/json": {
                 schema: { $ref: "#/components/schemas/ErrorResponse" },
               },
             },
           },
-          "409": {
-            description: "One or more of the requested slots are no longer available.",
+        },
+      },
+    },
+    "/api/v1/invites": {
+      get: {
+        tags: ["Invites"],
+        security: [{ bearerAuth: [] }],
+        summary: "List invites for the authenticated user",
+        responses: {
+          "200": {
+            description: "Invites returned",
             content: {
               "application/json": {
                 schema: {
                   type: "object",
                   properties: {
-                    error: { type: "string" },
-                    message: { type: "string" },
-                    unavailableSlots: {
+                    invites: {
                       type: "array",
-                      items: { type: "string" },
+                      items: { $ref: "#/components/schemas/Invite" },
                     },
-                    availableSlots: {
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    "/api/v1/ai/parse-natural-language": {
+      post: {
+        tags: ["AI"],
+        security: [{ bearerAuth: [] }],
+        summary: "Use Gemini to parse a natural language scheduling command",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  input: { type: "string" },
+                  currentDate: { type: "string", format: "date-time" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": {
+            description: "AI response",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean" },
+                    appointment: { type: "object" },
+                    suggestions: {
                       type: "array",
                       items: { type: "string" },
                     },
@@ -300,195 +323,52 @@ export const openApiDocument = {
               },
             },
           },
-          "500": {
-            description: "Unexpected error while creating the booking.",
+        },
+      },
+    },
+    "/api/v1/users/profile": {
+      get: {
+        tags: ["Users"],
+        security: [{ bearerAuth: [] }],
+        summary: "Retrieve the authenticated user's profile",
+        responses: {
+          "200": {
+            description: "Profile returned",
             content: {
               "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
+                schema: {
+                  type: "object",
+                  properties: {
+                    profile: { $ref: "#/components/schemas/Profile" },
+                  },
+                },
               },
             },
           },
         },
       },
-    },
-    "/api/contact": {
-      post: {
-        tags: ["Contact"],
-        summary: "Send a contact message to the venue owner.",
+      put: {
+        tags: ["Users"],
+        security: [{ bearerAuth: [] }],
+        summary: "Update profile preferences",
         requestBody: {
-          required: true,
           content: {
             "application/json": {
-              schema: { $ref: "#/components/schemas/ContactRequest" },
+              schema: { $ref: "#/components/schemas/Profile" },
             },
           },
         },
         responses: {
           "200": {
-            description: "Message successfully delivered.",
+            description: "Profile updated",
             content: {
               "application/json": {
-                schema: { $ref: "#/components/schemas/ContactResponse" },
-              },
-            },
-          },
-          "400": {
-            description: "Missing required fields.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-          "500": {
-            description: "Unexpected error sending the message.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-        },
-      },
-    },
-    "/api/bookings/number/{bookingNumber}": {
-      get: {
-        tags: ["Bookings"],
-        summary: "Retrieve a booking by its public booking number.",
-        parameters: [
-          {
-            name: "bookingNumber",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            description: "Booking number returned during confirmation (e.g. UNQ-12345).",
-          },
-        ],
-        responses: {
-          "200": {
-            description: "Booking found.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/Booking" },
-              },
-            },
-          },
-          "404": {
-            description: "Booking not found.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-          "500": {
-            description: "Unexpected error fetching the booking.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-        },
-      },
-    },
-    "/api/bookings/cancel/{token}": {
-      get: {
-        tags: ["Bookings"],
-        summary: "Fetch booking details using the cancellation token.",
-        parameters: [
-          {
-            name: "token",
-            in: "path",
-            required: true,
-            schema: { type: "string", format: "uuid" },
-            description: "Cancellation token sent in the confirmation email.",
-          },
-        ],
-        responses: {
-          "200": {
-            description: "Booking data returned successfully.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/Booking" },
-              },
-            },
-          },
-          "403": {
-            description: "Cancellation no longer allowed for the booking.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-          "404": {
-            description: "Token invalid or booking already cancelled.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-          "500": {
-            description: "Unexpected error fetching the booking.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-        },
-      },
-      post: {
-        tags: ["Bookings"],
-        summary: "Cancel an existing booking using the cancellation token.",
-        parameters: [
-          {
-            name: "token",
-            in: "path",
-            required: true,
-            schema: { type: "string", format: "uuid" },
-          },
-        ],
-        requestBody: {
-          required: false,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/CancelBookingRequest" },
-            },
-          },
-        },
-        responses: {
-          "200": {
-            description: "Booking cancelled successfully.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/Booking" },
-              },
-            },
-          },
-          "403": {
-            description: "Cancellation not allowed (less than two hours in advance).",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-          "404": {
-            description: "Token invalid or booking already cancelled.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-          "500": {
-            description: "Unexpected error while cancelling.",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
+                schema: {
+                  type: "object",
+                  properties: {
+                    profile: { $ref: "#/components/schemas/Profile" },
+                  },
+                },
               },
             },
           },
@@ -496,6 +376,6 @@ export const openApiDocument = {
       },
     },
   },
-} satisfies OpenAPIV3_1.Document;
+};
 
 export type OpenApiDocument = typeof openApiDocument;

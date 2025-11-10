@@ -1,0 +1,157 @@
+graph TB
+    Start([User Accesses the Platform]) --> CheckAuth{Is the User<br/>Authenticated?}
+
+    CheckAuth -->|No| LandingPage[Landing Page]
+    LandingPage --> AuthChoice{Choose<br/>an Action}
+    AuthChoice -->|Sign Up| SignupFlow[Registration Flow]
+    AuthChoice -->|Log In| LoginFlow[Login Flow]
+
+    SignupFlow --> SignupForm[Complete Form<br/>Email/Password/Name]
+    SignupForm --> ValidateSignup{Validate<br/>Input}
+    ValidateSignup -->|Invalid| SignupForm
+    ValidateSignup -->|Valid| CreateAccount[Create Account<br/>in Supabase]
+    CreateAccount --> SendVerification[Send Verification<br/>Email]
+    SendVerification --> Onboarding[Onboarding<br/>Initial Settings]
+
+    LoginFlow --> LoginForm[Enter<br/>Email/Password]
+    LoginForm --> ValidateLogin{Are Credentials<br/>Valid?}
+    ValidateLogin -->|No| LoginError[Show Error]
+    LoginError --> LoginForm
+    ValidateLogin -->|Yes| CreateSession[Create Session<br/>JWT Token]
+
+    Onboarding --> SetTimezone[Configure<br/>Time Zone]
+    SetTimezone --> SetPreferences[Configure<br/>AI Preferences]
+    SetPreferences --> Dashboard
+
+    CreateSession --> Dashboard
+    CheckAuth -->|Yes| Dashboard[Main Dashboard]
+
+    Dashboard --> DashboardActions{Choose<br/>an Action}
+
+    DashboardActions -->|View Calendar| CalendarView[Calendar<br/>Visualization]
+    CalendarView --> SelectView{Select<br/>View}
+    SelectView -->|Monthly| MonthView[Monthly View]
+    SelectView -->|Weekly| WeekView[Weekly View]
+    SelectView -->|Daily| DayView[Daily View]
+
+    MonthView --> ClickAppointment{Click an<br/>Appointment?}
+    WeekView --> ClickAppointment
+    DayView --> ClickAppointment
+    ClickAppointment -->|Yes| AppointmentDetail[Appointment<br/>Details]
+    ClickAppointment -->|No| CalendarView
+
+    AppointmentDetail --> DetailActions{Choose<br/>an Action}
+    DetailActions -->|Edit| EditAppointment[Edit Appointment]
+    DetailActions -->|Cancel| CancelFlow
+    DetailActions -->|Back| CalendarView
+
+    DashboardActions -->|New Appointment| CreateChoice{Creation<br/>Mode?}
+
+    CreateChoice -->|Form| TraditionalForm[Traditional<br/>Form]
+    TraditionalForm --> FillFields[Fill Fields<br/>Title, Date, Time]
+    FillFields --> OptionalAI{Use AI<br/>Suggestions?}
+
+    OptionalAI -->|Yes| RequestSuggestions[Request Time<br/>Suggestions]
+    RequestSuggestions --> AIAnalysis1[AI Analyses<br/>Availability]
+    AIAnalysis1 --> ShowSuggestions[Display 3-5<br/>Suggestions]
+    ShowSuggestions --> SelectSuggestion{Select a<br/>Suggestion?}
+    SelectSuggestion -->|Yes| ApplySuggestion[Apply Suggested<br/>Slot]
+    SelectSuggestion -->|No| FillFields
+    ApplySuggestion --> AddInvites
+
+    OptionalAI -->|No| AddInvites[Add<br/>Participants?]
+    AddInvites --> ValidateForm{Validate<br/>Form}
+    ValidateForm -->|Invalid| FormErrors[Display Errors]
+    FormErrors --> FillFields
+    ValidateForm -->|Valid| PreviewAppointment[Appointment Preview]
+
+    CreateChoice -->|Natural Language| AIAssistant[AI Assistant]
+    AIAssistant --> TypeCommand[Type Command<br/>e.g., Meeting tomorrow 2pm]
+    TypeCommand --> SendToGemini[Send to<br/>Gemini AI]
+    SendToGemini --> ParseNL[Process Natural<br/>Language]
+    ParseNL --> ExtractInfo[Extract:<br/>Title, Date, Time,<br/>Participants]
+
+    ExtractInfo --> CheckConfidence{Confidence<br/>> 80%?}
+    CheckConfidence -->|No| AskClarification[Request<br/>Clarifications]
+    AskClarification --> TypeCommand
+    CheckConfidence -->|Yes| ShowParsed[Show Extracted<br/>Data]
+    ShowParsed --> ConfirmAI{Confirm<br/>Creation?}
+    ConfirmAI -->|No| ManualAdjust[Adjust<br/>Manually]
+    ManualAdjust --> FillFields
+    ConfirmAI -->|Yes| PreviewAppointment
+
+    PreviewAppointment --> FinalConfirm{Confirm<br/>Creation?}
+    FinalConfirm -->|No| FillFields
+    FinalConfirm -->|Yes| SaveAppointment[Save to<br/>Database]
+
+    SaveAppointment --> CheckConflict{Are There<br/>Conflicts?}
+    CheckConflict -->|Yes| ShowConflict[Display Conflict<br/>Warning]
+    ShowConflict --> OverrideChoice{Proceed<br/>Anyway?}
+    OverrideChoice -->|No| FillFields
+    OverrideChoice -->|Yes| CreateReminder
+    CheckConflict -->|No| CreateReminder[Create Automatic<br/>Reminder]
+
+    CreateReminder --> SendInvites{Any<br/>Participants?}
+    SendInvites -->|Yes| SendEmails[Send Invite<br/>Emails]
+    SendEmails --> LogHistory[Log in<br/>History]
+    SendInvites -->|No| LogHistory
+    LogHistory --> ShowSuccess[Display Success<br/>Message]
+    ShowSuccess --> Dashboard
+
+    EditAppointment --> LoadData[Load Current<br/>Data]
+    LoadData --> EditForm[Prefilled<br/>Form]
+    EditForm --> ModifyFields[Modify Fields]
+    ModifyFields --> SaveChanges[Save Changes]
+    SaveChanges --> NotifyParticipants[Notify<br/>Participants]
+    NotifyParticipants --> Dashboard
+
+    DashboardActions -->|View Invites| InvitesList[Invites List]
+    InvitesList --> SelectInvite{Select<br/>Invite}
+    SelectInvite --> InviteDetail[Invite<br/>Details]
+    InviteDetail --> RespondChoice{Respond to<br/>Invite}
+    RespondChoice -->|Accept| AcceptInvite[Accept Invite]
+    RespondChoice -->|Decline| DeclineInvite[Decline Invite]
+    AcceptInvite --> AddToCalendar[Add to<br/>Calendar]
+    AddToCalendar --> NotifyOrganizer[Notify<br/>Organizer]
+    DeclineInvite --> NotifyOrganizer
+    NotifyOrganizer --> InvitesList
+
+    DashboardActions -->|Settings| SettingsPage[Settings Page]
+    SettingsPage --> SettingsChoice{Select<br/>Section}
+    SettingsChoice -->|Profile| EditProfile[Edit Profile]
+    SettingsChoice -->|Notifications| NotifSettings[Configure Notifications]
+    SettingsChoice -->|AI| AISettings[Configure AI Preferences]
+    SettingsChoice -->|Security| SecuritySettings[Change Password]
+
+    EditProfile --> SaveProfile[Save Changes]
+    NotifSettings --> SaveNotif[Save Preferences]
+    AISettings --> SaveAI[Save AI Settings]
+    SecuritySettings --> ChangePwd[Update Password]
+    SaveProfile --> SettingsPage
+    SaveNotif --> SettingsPage
+    SaveAI --> SettingsPage
+    ChangePwd --> SettingsPage
+
+    DashboardActions -->|Logout| LogoutFlow[Logout Flow]
+    LogoutFlow --> InvalidateSession[Invalidate Session]
+    InvalidateSession --> ClearTokens[Clear Tokens]
+    ClearTokens --> LandingPage
+
+    CancelFlow[Cancellation Flow] --> ConfirmCancel{Confirm<br/>Cancellation?}
+    ConfirmCancel -->|No| AppointmentDetail
+    ConfirmCancel -->|Yes| AddReason[Add Optional<br/>Reason]
+    AddReason --> UpdateStatus[Update Status<br/>to Cancelled]
+    UpdateStatus --> NotifyAll[Notify All<br/>Participants]
+    NotifyAll --> Dashboard
+
+    subgraph "Reminder System (Background)"
+        Cron[Cron Job<br/>Every 5 Minutes] --> CheckReminders[Check Pending<br/>Reminders]
+        CheckReminders --> PendingReminders{Any Reminders<br/>to Send?}
+        PendingReminders -->|Yes| GenerateMessage[Gemini AI Generates<br/>Contextual Message]
+        GenerateMessage --> SendReminder[Send Reminder<br/>Email/In-App]
+        SendReminder --> MarkSent[Mark as<br/>Sent]
+        MarkSent --> CheckReminders
+        PendingReminders -->|No| Wait[Wait for Next<br/>Execution]
+        Wait --> Cron
+    end
+

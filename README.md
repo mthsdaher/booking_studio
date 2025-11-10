@@ -1,84 +1,78 @@
-# Unique - Booking System
+# Booking — Intelligent Scheduling Studio
 
-Web system for scheduling sports courts, events, and parties. Built with React, TypeScript, and Node.js.
+Booking is a full-stack platform that merges traditional scheduling with AI superpowers. It delivers natural-language booking, time-slot optimization, contextual reminders, and invite management—all aligned with the PRD and flowchart included in `docs/`.
 
-## Features
+## Core Capabilities
 
-### Bookings
-- Service type selection (Court, Event, Party)
-- Date and available time slot selection
-- Automatic price calculation
-- Customer information form
-- Booking confirmation and cancellation
+- **Dual creation modes**: structured form or natural language parsed by Gemini.
+- **AI insights**: availability suggestions, contextual reminder copy, confidence scoring.
+- **Collaborator workflow**: invite tracking, responses, and automated notifications.
+- **Dashboard & calendar**: monthly/weekly/day snapshots with upcoming timeline.
+- **Settings & preferences**: profile, timezone, notification cadence, AI toggles.
+- **Reminder engine**: cron-driven background job that dispatches multi-channel reminders.
 
-### Management
-- SQLite database for data persistence
-- Email notifications for customers and owner
-- Google Calendar integration
-- Automatic blocking of occupied time slots
-- Real-time availability management
+## Tech Stack
 
-## Technologies
+| Layer      | Technologies                                                                 |
+|------------|------------------------------------------------------------------------------|
+| Frontend   | React 18, TypeScript, Tailwind, Radix UI, TanStack Query, Wouter             |
+| Backend    | Node.js 18, Express, Supabase (Auth + Postgres), Google Gemini API, Resend   |
+| Tooling    | Vite, TypeScript strict, ESLint/Prettier, node-cron                          |
 
-**Frontend**
-- React 18
-- TypeScript
-- Tailwind CSS
-- Radix UI
-- TanStack Query
-- Wouter
-
-**Backend**
-- Node.js
-- Express
-- TypeScript
-- Drizzle ORM
-- SQLite
-- Resend API
-- Google Calendar API
-
-## Installation
+## Getting Started
 
 ```bash
+# Install dependencies
 npm install
-npm run db:push
+
+# Start backend + frontend (concurrently through Vite/Express)
 npm run dev
+
+# Type-check
+npm run check
 ```
 
-## Configuration
+### Environment Variables
 
-Create a `.env` file in the root directory:
+Create a `.env` for the backend (`server/` expects these to be loaded by dotenv):
 
 ```env
-RESEND_API_KEY=your_resend_key
-RESEND_FROM_EMAIL=contact@yourdomain.com
-OWNER_EMAIL=uniquearaguari@gmail.com
+PORT=5000
+API_VERSION=v1
+CORS_ORIGIN=http://localhost:5173
 
-GOOGLE_CLIENT_EMAIL=your-service-account@project.iam.gserviceaccount.com
-GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
-GOOGLE_CALENDAR_ID=primary
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=anon-key
+SUPABASE_SERVICE_ROLE_KEY=service-role-key
 
-VITE_GOOGLE_MAPS_API_KEY=your_google_maps_key
-
-BASE_URL=http://localhost:5001
-PORT=5001
+GEMINI_API_KEY=your-gemini-key
+RESEND_API_KEY=your-resend-key
+EMAIL_FROM=studio@booking.app
 ```
 
-## Scripts
+Frontend expects:
 
-- `npm run dev` - Development server
-- `npm run build` - Production build
-- `npm start` - Production server
-- `npm run check` - TypeScript check
-- `npm run db:push` - Database migrations
+```env
+VITE_API_URL=http://localhost:5000/api/v1
+```
 
-## Structure
+Refer to `database/schema.sql` to provision the Supabase/Postgres schema (run directly in Supabase SQL editor or migrate with your preferred tooling).
+
+## Key Scripts
+
+- `npm run dev` – boots Express + Vite in development.
+- `npm run build` – bundles frontend and backend for production.
+- `npm start` – serves the built backend.
+- `npm run check` – TypeScript project verification.
+
+## Project Structure
 
 ```
-├── client/          # React frontend
-├── server/          # Express backend
-├── shared/          # Shared schemas
-└── database.sqlite  # SQLite database
+├── client/            # React application (app shell, pages, UI components)
+├── server/            # Express API (routes, services, jobs, config)
+├── shared/            # Cross-shared types between frontend/back
+├── docs/              # Flowchart + PRD in English
+└── database/schema.sql# Supabase-compatible schema + policies
 ```
 
 ## License

@@ -1,205 +1,86 @@
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import { Card, CardContent } from "@/components/ui/card";
+import contactImage from "@assets/generated_images/contactus.png";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
-import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 
 export default function Contact() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { toast } = useToast();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      toast({
-        title: "Dados incompletos",
-        description: "Preencha nome, email e mensagem para enviar.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    try {
-      setIsSubmitting(true);
-
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name, email, message }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Falha ao enviar mensagem");
-      }
-
-      toast({
-        title: "Mensagem enviada",
-        description: "Entraremos em contato em breve.",
-      });
-
-      setName("");
-      setEmail("");
-      setMessage("");
-    } catch (error) {
-      console.error("Erro ao enviar contato:", error);
-      toast({
-        title: "Erro",
-        description: "Não foi possível enviar sua mensagem. Tente novamente.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-  
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <Navbar />
-      <main className="flex-1 pt-24 pb-12 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12">
-            <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-[#1d4ed8] to-[#60a5fa] bg-clip-text text-transparent">
-              Entre em Contato
+    <div className="min-h-screen bg-background text-foreground">
+      <SiteHeader />
+      <div className="mx-auto flex max-w-6xl flex-col gap-16 px-6 py-16 lg:flex-row">
+        <section className="flex-1 space-y-6">
+          <div>
+            <p className="text-xs uppercase tracking-[0.45em] text-primary">Contact</p>
+            <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">
+              Let&apos;s design your next grooming experience.
             </h1>
-            <p className="text-xl text-muted-foreground">
-              Estamos aqui para ajudar com qualquer dúvida
+            <p className="mt-4 max-w-xl text-sm text-muted-foreground">
+              Have a question about premium tiers, private events, or simply want to reserve the
+              lounge for your crew? Drop us a line and our concierges will answer within one
+              business hour.
             </p>
           </div>
-          
-          <div className="grid md:grid-cols-2 gap-8">
-            <div>
-              <Card>
-                <CardContent className="p-8">
-                  <h2 className="text-2xl font-bold mb-6">Envie uma Mensagem</h2>
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                    <div>
-                      <Label htmlFor="contact-name">Nome</Label>
-                      <Input
-                        id="contact-name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Seu nome"
-                        data-testid="input-contact-name"
-                      />
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="contact-email">Email</Label>
-                      <Input
-                        id="contact-email"
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="seu@email.com"
-                        data-testid="input-contact-email"
-                      />
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="contact-message">Mensagem</Label>
-                      <Textarea
-                        id="contact-message"
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Como podemos ajudar?"
-                        rows={6}
-                        data-testid="input-contact-message"
-                      />
-                    </div>
-                    
-                    <Button 
-                      type="submit"
-                      className="w-full bg-gradient-to-r from-[#1d4ed8] to-[#60a5fa]"
-                      data-testid="button-send-message"
-                      disabled={isSubmitting}
-                    >
-                      {isSubmitting ? "Enviando..." : "Enviar Mensagem"}
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
+
+          <form className="space-y-4 rounded-3xl border border-border/60 bg-card/80 p-6 shadow-2xl">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input className="rounded-2xl border-border/50 bg-secondary/60" placeholder="Full name" />
+              <Input
+                className="rounded-2xl border-border/50 bg-secondary/60"
+                type="email"
+                placeholder="Email address"
+              />
             </div>
-            
-            <div className="space-y-6">
-              <Card>
-                <CardContent className="p-6 flex items-start gap-4">
-                  <MapPin className="w-6 h-6 text-primary mt-1" />
-                  <div>
-                    <h3 className="font-semibold mb-1">Endereço</h3>
-                    <p className="text-muted-foreground">
-                      R. Severino Alves Cardoso, 655 - Goiás<br />
-                      Araguari - MG, 38442-188
-                    </p>
-                    <a
-                      href="https://www.google.com/maps/search/?api=1&query=R.+Severino+Alves+Cardoso,+655+-+Goi%C3%A1s,+Araguari+-+MG,+38442-188,+Brasil"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary hover:underline text-sm mt-2 inline-block"
-                    >
-                      Ver no Google Maps →
-                    </a>
-                  </div>
-                </CardContent>
-              </Card>
-              
-              <Card>
-                <CardContent className="p-6 flex items-start gap-4">
-                  <Phone className="w-6 h-6 text-primary mt-1" />
-                  <div>
-                    <h3 className="font-semibold mb-1">Telefone</h3>
-                    <a
-                      href="tel:+5534993235000"
-                      className="text-muted-foreground hover:text-primary transition-colors"
-                    >
-                      (34) 99323-5000
-                    </a>
-                  </div>
-                </CardContent>
-              </Card>
-              
-              <Card>
-                <CardContent className="p-6 flex items-start gap-4">
-                  <Mail className="w-6 h-6 text-primary mt-1" />
-                  <div>
-                    <h3 className="font-semibold mb-1">Email</h3>
-                    <a
-                      href="mailto:uniquearaguari@gmail.com"
-                      className="text-muted-foreground hover:text-primary transition-colors"
-                    >
-                      uniquearaguari@gmail.com
-                    </a>
-                  </div>
-                </CardContent>
-              </Card>
-              
-              <Card>
-                <CardContent className="p-6 flex items-start gap-4">
-                  <Clock className="w-6 h-6 text-primary mt-1" />
-                  <div>
-                    <h3 className="font-semibold mb-1">Horário de Atendimento</h3>
-                    <p className="text-muted-foreground">
-                      Segunda a Sexta: 8h às 22h<br />
-                      Sábados e Domingos: 8h às 20h
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                className="rounded-2xl border-border/50 bg-secondary/60"
+                placeholder="Phone number"
+              />
+              <Input
+                className="rounded-2xl border-border/50 bg-secondary/60"
+                type="text"
+                placeholder="Preferred barber"
+              />
+            </div>
+            <Textarea
+              rows={5}
+              placeholder="How can we help?"
+              className="rounded-2xl border-border/50 bg-secondary/60"
+            />
+            <Button className="w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
+              Send message
+            </Button>
+          </form>
+        </section>
+
+        <aside className="flex-1 space-y-8">
+          <div className="rounded-3xl border border-border/60 bg-card/80 p-6 shadow-lg">
+            <h2 className="text-xl font-semibold">Visit Barber Suite</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              123 Gentleman&apos;s Ave, Suite 456
+              <br />
+              New York, NY 10011
+              <br />
+              concierge@barbersuite.com
+              <br />
+              (646) 123-0099
+            </p>
+            <div className="mt-6 flex gap-3 text-sm">
+              <div className="rounded-full border border-border/50 px-3 py-1">Parking included</div>
+              <div className="rounded-full border border-border/50 px-3 py-1">Open 7 days</div>
             </div>
           </div>
-        </div>
-      </main>
-      <Footer />
+          <div className="overflow-hidden rounded-3xl border border-border/60 shadow-lg">
+            <img
+              src={contactImage}
+              alt="Barber Suite map and lounge"
+              className="h-full w-full object-cover"
+            />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
+
+
